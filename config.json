@@ -1,0 +1,35 @@
+{
+  "project": "Scaffold Management",
+  "job_number": "",
+  "scaffold_types": [
+    "System Scaffold (Layher / Haki / Plettac)",
+    "Tube & Clamp",
+    "Mobile Tower",
+    "Suspended / Swing Stage",
+    "Mast Climber",
+    "Staircase Tower",
+    "Birdcage / Independent",
+    "Cantilever / Needle",
+    "Hanging Scaffold",
+    "Other / Custom"
+  ],
+  "units": [
+    "Bays",
+    "Lifts",
+    "Linear Feet (LF)",
+    "Square Feet (SF)",
+    "Sets",
+    "Each",
+    "Tons",
+    "Meters",
+    "Square Meters (m²)"
+  ],
+  "priorities": ["Normal", "Urgent", "Emergency"],
+  "deadline_bands": {
+    "upcoming_days": 7,
+    "warning_days": 3,
+    "urgent_days": 1
+  },
+  "timezone": "America/Chicago",
+  "site_wide_option": {"code": "SITE", "name": "Site-wide / Multiple areas"}
+}

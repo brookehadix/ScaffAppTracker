@@ -1,0 +1,144 @@
+{
+  "sheets": {
+    "SITE": {
+      "id": "SITE",
+      "title": "Site Overview — GA Drawing",
+      "image": null,
+      "width": 2000,
+      "height": 1500,
+      "zones": [
+        {
+          "code": "PROCESS",
+          "name": "Process Area",
+          "color": "#99ccff80",
+          "bbox": [50, 50, 920, 720],
+          "path": "M50 50h870v670h-870z"
+        },
+        {
+          "code": "UTILITY",
+          "name": "Utility Area",
+          "color": "#99ffcc80",
+          "bbox": [970, 50, 1950, 720],
+          "path": "M970 50h980v670h-980z"
+        },
+        {
+          "code": "STORAGE",
+          "name": "Laydown / Storage",
+          "color": "#ffcc9980",
+          "bbox": [50, 770, 820, 1450],
+          "path": "M50 770h770v680h-770z"
+        },
+        {
+          "code": "ADMIN",
+          "name": "Admin / Office",
+          "color": "#cc99ff80",
+          "bbox": [870, 770, 1950, 1450],
+          "path": "M870 770h1080v680h-1080z"
+        }
+      ],
+      "crop": [0, 0, 2000, 1500]
+    },
+    "PROCESS": {
+      "id": "PROCESS",
+      "title": "Process Area — Detailed Drawing",
+      "image": null,
+      "width": 2000,
+      "height": 1500,
+      "zones": [
+        {
+          "code": "PA-01",
+          "name": "Compressor Bay",
+          "color": "#99ccff80",
+          "bbox": [100, 100, 950, 700],
+          "path": "M100 100h850v600h-850z"
+        },
+        {
+          "code": "PA-02",
+          "name": "Reactor / Vessel Area",
+          "color": "#66b3ff80",
+          "bbox": [1000, 100, 1900, 700],
+          "path": "M1000 100h900v600h-900z"
+        },
+        {
+          "code": "PA-03",
+          "name": "Piping / Interconnects",
+          "color": "#4d9fff80",
+          "bbox": [100, 750, 1900, 1400],
+          "path": "M100 750h1800v650h-1800z"
+        }
+      ],
+      "crop": [50, 50, 1950, 1450]
+    },
+    "UTILITY": {
+      "id": "UTILITY",
+      "title": "Utility Area — Detailed Drawing",
+      "image": null,
+      "width": 2000,
+      "height": 1500,
+      "zones": [
+        {
+          "code": "UA-01",
+          "name": "Electrical Building",
+          "color": "#99ffcc80",
+          "bbox": [100, 100, 1900, 680],
+          "path": "M100 100h1800v580h-1800z"
+        },
+        {
+          "code": "UA-02",
+          "name": "HVAC / Mechanical",
+          "color": "#66ff9980",
+          "bbox": [100, 730, 1900, 1400],
+          "path": "M100 730h1800v670h-1800z"
+        }
+      ],
+      "crop": [50, 50, 1950, 1450]
+    },
+    "STORAGE": {
+      "id": "STORAGE",
+      "title": "Laydown / Storage Area — Detailed Drawing",
+      "image": null,
+      "width": 2000,
+      "height": 1500,
+      "zones": [
+        {
+          "code": "SA-01",
+          "name": "Main Laydown Yard",
+          "color": "#ffcc9980",
+          "bbox": [100, 100, 1900, 700],
+          "path": "M100 100h1800v600h-1800z"
+        },
+        {
+          "code": "SA-02",
+          "name": "Equipment Storage",
+          "color": "#ffb37780",
+          "bbox": [100, 750, 1900, 1400],
+          "path": "M100 750h1800v650h-1800z"
+        }
+      ],
+      "crop": [50, 50, 1950, 1450]
+    },
+    "ADMIN": {
+      "id": "ADMIN",
+      "title": "Admin / Office Area — Detailed Drawing",
+      "image": null,
+      "width": 2000,
+      "height": 1500,
+      "zones": [
+        {
+          "code": "AA-01",
+          "name": "Administration Building",
+          "color": "#cc99ff80",
+          "bbox": [100, 100, 1900, 1400],
+          "path": "M100 100h1800v1300h-1800z"
+        }
+      ],
+      "crop": [50, 50, 1950, 1450]
+    }
+  },
+  "group_sheet": {
+    "PROCESS": "PROCESS",
+    "UTILITY": "UTILITY",
+    "STORAGE": "STORAGE",
+    "ADMIN": "ADMIN"
+  }
+}

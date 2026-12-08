@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scaffold Management</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f7fa;--surface:#fff;--border:#e2e8f0;
+  --primary:#1a56db;--primary-dark:#1e429f;--primary-light:#ebf5fb;
+  --text:#1a202c;--muted:#64748b;--danger:#e53e3e;--warn:#d97706;
+  --success:#16a34a;--purple:#7c3aed;--teal:#0d9488;
+  --sidebar:220px;--header:52px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+#sidebar{width:var(--sidebar);min-width:var(--sidebar);background:#1e293b;color:#cbd5e1;display:flex;flex-direction:column;overflow:hidden}
+#sidebar-logo{padding:14px 16px;font-size:13px;font-weight:700;color:#fff;border-bottom:1px solid #334155;line-height:1.3}
+#sidebar-logo span{display:block;font-size:11px;font-weight:400;color:#94a3b8;margin-top:2px}
+#nav{flex:1;overflow-y:auto;padding:8px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;border-radius:0;font-size:13px;transition:background .15s;color:#cbd5e1;position:relative}
+.nav-item:hover{background:#334155;color:#fff}
+.nav-item.active{background:#1a56db;color:#fff}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.nav-badge{background:#ef4444;color:#fff;border-radius:9px;font-size:10px;font-weight:700;padding:1px 6px;margin-left:auto}
+#sidebar-user{padding:12px 16px;border-top:1px solid #334155;font-size:12px;color:#94a3b8}
+#sidebar-user b{color:#e2e8f0;display:block;margin-bottom:2px}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{height:var(--header);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px}
+#topbar h1{font-size:16px;font-weight:600;flex:1}
+#topbar .role-badge{font-size:11px;background:#e0e7ff;color:#3730a3;border-radius:9px;padding:3px 10px;font-weight:600}
+#content{flex:1;overflow-y:auto;padding:20px}
+
+/* VIEWS */
+.view{display:none}
+.view.active{display:block}
+
+/* CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;cursor:pointer;transition:box-shadow .15s}
+.stat-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.stat-card .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.stat-card .val{font-size:28px;font-weight:700}
+.stat-card.blue .val{color:var(--primary)}
+.stat-card.green .val{color:var(--success)}
+.stat-card.purple .val{color:var(--purple)}
+.stat-card.warn .val{color:var(--warn)}
+.stat-card.danger .val{color:var(--danger)}
+.stat-card.teal .val{color:var(--teal)}
+
+/* TABLES */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.panel-head{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.panel-head h3{font-size:14px;font-weight:600;flex:1}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1px solid var(--border);background:#f8fafc;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8fafc;cursor:pointer}
+
+/* BADGES */
+.badge{display:inline-block;border-radius:9px;font-size:11px;font-weight:600;padding:2px 9px;white-space:nowrap}
+.badge-submitted{background:#dbeafe;color:#1e40af}
+.badge-under_review{background:#fef3c7;color:#92400e}
+.badge-needs_info{background:#ffe4e6;color:#9f1239}
+.badge-approved{background:#dcfce7;color:#15803d}
+.badge-denied{background:#fee2e2;color:#991b1b}
+.badge-cancelled{background:#f3f4f6;color:#374151}
+.badge-checked_out{background:#cffafe;color:#155e75}
+.badge-installed{background:#ede9fe;color:#5b21b6}
+.badge-ready_removal{background:#ffedd5;color:#9a3412}
+.badge-closed{background:#f3f4f6;color:#6b7280}
+.badge-Normal{background:#f1f5f9;color:#475569}
+.badge-Urgent{background:#fef3c7;color:#92400e}
+.badge-Emergency{background:#fee2e2;color:#991b1b}
+
+/* FILTERS */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filters input,.filters select{border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px;background:var(--surface)}
+.filters input:focus,.filters select:focus{outline:none;border-color:var(--primary)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:6px;padding:7px 14px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:#f8fafc}
+.btn-danger{background:#fee2e2;color:#991b1b}
+.btn-danger:hover{background:#fecaca}
+.btn-success{background:#dcfce7;color:#15803d}
+.btn-success:hover{background:#bbf7d0}
+.btn-warn{background:#fef3c7;color:#92400e}
+.btn-warn:hover{background:#fde68a}
+
+/* MAP VIEW */
+#map-wrap{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;position:relative}
+#map-toolbar{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#map-toolbar select,#map-toolbar input{border:1px solid var(--border);border-radius:5px;padding:5px 9px;font-size:12px}
+#map-breadcrumb{font-size:12px;color:var(--muted)}
+#map-breadcrumb b{color:var(--text)}
+#svg-container{width:100%;height:520px;overflow:hidden;position:relative;cursor:grab;user-select:none;background:#f8fafc}
+#svg-container.panning{cursor:grabbing}
+#plan-svg{position:absolute;top:0;left:0;transform-origin:0 0}
+.zone-overlay{cursor:pointer;transition:opacity .15s}
+.zone-overlay:hover{opacity:.85}
+.pin{cursor:pointer;transition:transform .15s}
+.pin:hover{transform:scale(1.3)}
+.pin circle{stroke:#fff;stroke-width:2}
+.pin text{font-size:11px;fill:#fff;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+
+/* DRAWER */
+#drawer-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100}
+#drawer-backdrop.open{display:block}
+#drawer{position:fixed;right:0;top:0;bottom:0;width:520px;background:var(--surface);box-shadow:-4px 0 20px rgba(0,0,0,.15);z-index:101;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s}
+#drawer.open{transform:translateX(0)}
+#drawer-head{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+#drawer-head h2{font-size:15px;font-weight:600;flex:1}
+#drawer-body{flex:1;overflow-y:auto;padding:20px}
+#drawer-actions{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap}
+.field-row{margin-bottom:14px}
+.field-row label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.field-row .val{font-size:14px;font-weight:500}
+.field-section{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:18px 0 10px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.history-item{font-size:12px;padding:6px 0;border-bottom:1px solid #f1f5f9;display:flex;gap:8px}
+.history-item .ts{color:var(--muted);white-space:nowrap;min-width:140px}
+.history-item .msg{flex:1}
+
+/* MODAL / NEW REQUEST WIZARD */
+#modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+#modal-backdrop.open{display:flex}
+#modal{background:var(--surface);border-radius:10px;width:680px;max-width:95vw;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+#modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+#modal-head h2{font-size:15px;font-weight:600;flex:1}
+#modal-body{flex:1;overflow-y:auto;padding:20px}
+#modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:10px}
+.wizard-steps{display:flex;gap:0;margin-bottom:20px;border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+.wizard-step{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:500;background:#f8fafc;color:var(--muted)}
+.wizard-step.active{background:var(--primary);color:#fff}
+.wizard-step.done{background:#dcfce7;color:#15803d}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid.one{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.span2{grid-column:span 2}
+.form-group label{font-size:12px;color:var(--muted);font-weight:500}
+.form-group input,.form-group select,.form-group textarea{border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px;font-family:inherit}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary)}
+.form-group textarea{resize:vertical;min-height:70px}
+.form-required{color:#e53e3e}
+
+/* ZONE PICKER inside wizard */
+#zone-picker-svg{width:100%;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:#f8fafc;min-height:280px}
+.zone-pick{cursor:pointer;transition:opacity .15s}
+.zone-pick:hover{opacity:.8}
+
+/* IDENTITY PROMPT */
+#id-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:center;justify-content:center}
+#id-modal.open{display:flex}
+#id-box{background:var(--surface);border-radius:10px;width:380px;padding:28px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+#id-box h2{font-size:17px;font-weight:700;margin-bottom:6px}
+#id-box p{font-size:13px;color:var(--muted);margin-bottom:18px}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast-item{background:#1e293b;color:#fff;border-radius:8px;padding:11px 16px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:toastIn .2s ease;max-width:360px}
+.toast-item.error{background:#991b1b}
+.toast-item.success{background:#15803d}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ACTIVITY FEED */
+.activity-item{font-size:12px;padding:8px 0;border-bottom:1px solid #f1f5f9;display:flex;gap:10px;align-items:flex-start}
+.activity-item:last-child{border:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:3px}
+.activity-ts{color:var(--muted);white-space:nowrap;font-size:11px;min-width:110px}
+.activity-txt{flex:1}
+
+/* DEADLINE BANDS */
+.band-upcoming{background:#fef9c3;border-left:3px solid #ca8a04}
+.band-warning{background:#ffedd5;border-left:3px solid #ea580c}
+.band-urgent{background:#fee2e2;border-left:3px solid #ef4444}
+.band-overdue{background:#fce7f3;border-left:3px solid #be185d}
+
+/* PLACEHOLDER */
+.placeholder{text-align:center;padding:60px 20px;color:var(--muted)}
+.placeholder .ico{font-size:48px;margin-bottom:12px}
+.placeholder h3{font-size:16px;font-weight:600;color:var(--text);margin-bottom:6px}
+
+/* SETTINGS / IDENTITY */
+#id-panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;max-width:460px;margin-bottom:16px}
+#id-panel .row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+#id-panel .row:last-child{border:none}
+
+/* RESPONSIVE tweaks */
+@media(max-width:768px){
+  #sidebar{display:none}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .form-group.span2{grid-column:auto}
+  #drawer{width:100vw}
+  #modal{width:95vw}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div id="sidebar-logo">🏗️ Scaffold Mgmt<span id="project-name">Loading…</span></div>
+  <div id="nav">
+    <div class="nav-item active" data-view="dashboard"><span class="icon">📊</span>Dashboard</div>
+    <div class="nav-item" data-view="map"><span class="icon">🗺️</span>Site Map</div>
+    <div class="nav-item" data-view="requests"><span class="icon">📋</span>Requests <span class="nav-badge" id="badge-requests" style="display:none"></span></div>
+    <div class="nav-item" data-view="active"><span class="icon">🔧</span>Active Scaffold</div>
+    <div class="nav-item" data-view="inventory"><span class="icon">📦</span>Inventory</div>
+    <div class="nav-item" data-view="returns"><span class="icon">↩️</span>Returns</div>
+    <div class="nav-item" data-view="contractors"><span class="icon">👷</span>Contractors</div>
+    <div class="nav-item" data-view="reports"><span class="icon">📈</span>Reports</div>
+    <div class="nav-item" data-view="admin"><span class="icon">⚙️</span>Admin</div>
+  </div>
+  <div id="sidebar-user"><b id="user-name-display">—</b><span id="user-role-display"></span></div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <h1 id="topbar-title">Dashboard</h1>
+    <span class="role-badge" id="role-badge" style="display:none"></span>
+    <button class="btn btn-primary" id="btn-new-request" onclick="openNewRequest()">+ New Request</button>
+  </div>
+  <div id="content">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="stat-grid" id="stat-grid"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="panel">
+          <div class="panel-head"><h3>Recent Activity</h3></div>
+          <div style="padding:12px 16px" id="activity-feed"><div style="color:var(--muted);font-size:13px">Loading…</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Pending Review</h3><a href="#" style="font-size:12px;color:var(--primary)" onclick="navigate('requests')">View all</a></div>
+          <div id="pending-list" style="padding:0"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAP -->
+    <div class="view" id="view-map">
+      <div id="map-wrap">
+        <div id="map-toolbar">
+          <div id="map-breadcrumb"><b>SITE</b></div>
+          <select id="map-status-filter" onchange="renderPins()">
+            <option value="">All statuses</option>
+            <option value="submitted">Submitted</option>
+            <option value="approved">Approved</option>
+            <option value="installed">Installed</option>
+            <option value="ready_removal">Ready for Removal</option>
+          </select>
+          <button class="btn btn-secondary" onclick="mapHome()" style="font-size:12px;padding:5px 10px">⌂ Site Overview</button>
+          <button class="btn btn-primary" onclick="openNewRequest()" style="font-size:12px;padding:5px 10px">+ New Request</button>
+        </div>
+        <div id="svg-container">
+          <svg id="plan-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- REQUESTS -->
+    <div class="view" id="view-requests">
+      <div class="filters">
+        <input id="req-search" type="text" placeholder="Search…" oninput="renderRequestsView()">
+        <select id="req-status" onchange="renderRequestsView()">
+          <option value="">All statuses</option>
+          <option value="submitted">Submitted</option>
+          <option value="under_review">Under Review</option>
+          <option value="needs_info">Needs Info</option>
+          <option value="approved">Approved</option>
+          <option value="denied">Denied</option>
+          <option value="checked_out">Checked Out</option>
+          <option value="installed">Installed</option>
+          <option value="ready_removal">Ready for Removal</option>
+          <option value="closed">Closed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <select id="req-priority" onchange="renderRequestsView()">
+          <option value="">All priorities</option>
+          <option value="Normal">Normal</option>
+          <option value="Urgent">Urgent</option>
+          <option value="Emergency">Emergency</option>
+        </select>
+        <button class="btn btn-primary" onclick="openNewRequest()">+ New Request</button>
+      </div>
+      <div class="panel">
+        <table id="requests-table">
+          <thead><tr>
+            <th>ID</th><th>Location</th><th>Type</th><th>Priority</th>
+            <th>Requested Start</th><th>Company</th><th>Status</th>
+          </tr></thead>
+          <tbody id="requests-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ACTIVE SCAFFOLD -->
+    <div class="view" id="view-active">
+      <div class="filters">
+        <input id="active-search" type="text" placeholder="Search…" oninput="renderActiveView()">
+        <select id="active-company" onchange="renderActiveView()"><option value="">All companies</option></select>
+      </div>
+      <div class="panel">
+        <table id="active-table">
+          <thead><tr>
+            <th>ID</th><th>Location</th><th>Type</th><th>Company</th>
+            <th>Installed</th><th>Removal Date</th><th>Status</th><th>Days Left</th>
+          </tr></thead>
+          <tbody id="active-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div class="view" id="view-inventory">
+      <div class="placeholder"><div class="ico">📦</div><h3>Inventory</h3><p>Laydown yard inventory tracking coming soon.</p></div>
+    </div>
+
+    <!-- RETURNS -->
+    <div class="view" id="view-returns">
+      <div class="panel">
+        <div class="panel-head"><h3>Ready for Removal</h3></div>
+        <table>
+          <thead><tr><th>ID</th><th>Location</th><th>Company</th><th>Approved Removal</th><th>Status</th><th></th></tr></thead>
+          <tbody id="returns-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CONTRACTORS -->
+    <div class="view" id="view-contractors">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Registered Companies</h3>
+          <button class="btn btn-primary" style="font-size:12px;padding:5px 10px" onclick="openAddCompany()">+ Add Company</button>
+        </div>
+        <table><thead><tr><th>ID</th><th>Company Name</th><th>Contact</th><th>Open Requests</th></tr></thead>
+        <tbody id="contractors-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="view" id="view-reports">
+      <div class="panel" style="padding:20px">
+        <h3 style="margin-bottom:14px">Export Data</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Download all scaffold request records as a CSV file.</p>
+        <button class="btn btn-primary" onclick="exportCSV()">⬇ Download CSV Export</button>
+      </div>
+      <div class="placeholder"><div class="ico">📈</div><h3>Charts & Reports</h3><p>Analytics dashboard coming in a future update.</p></div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="view" id="view-admin">
+      <div id="id-panel">
+        <h3 style="font-size:14px;font-weight:600;margin-bottom:14px">Your Identity (Local Dev)</h3>
+        <div class="row"><span>Name</span><b id="admin-name">—</b></div>
+        <div class="row"><span>Role</span><b id="admin-role">—</b></div>
+        <div class="row"><span>Company</span><b id="admin-company">—</b></div>
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="openIdentity()">Change Identity</button>
+        </div>
+      </div>
+      <div class="panel" style="padding:16px;max-width:460px">
+        <h3 style="font-size:14px;font-weight:600;margin-bottom:12px">Storage Info</h3>
+        <div id="storage-info" style="font-size:13px;color:var(--muted)">Loading…</div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- DRAWER -->
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<div id="drawer">
+  <div id="drawer-head">
+    <h2 id="drawer-title">Request Details</h2>
+    <button class="btn btn-secondary" style="padding:5px 10px;font-size:12px" onclick="closeDrawer()">✕ Close</button>
+  </div>
+  <div id="drawer-body"></div>
+  <div id="drawer-actions"></div>
+</div>
+
+<!-- NEW REQUEST MODAL -->
+<div id="modal-backdrop">
+  <div id="modal">
+    <div id="modal-head">
+      <h2>New Scaffold Request</h2>
+      <button class="btn btn-secondary" style="padding:5px 10px;font-size:12px" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+    <div id="modal-foot"></div>
+  </div>
+</div>
+
+<!-- IDENTITY MODAL -->
+<div id="id-modal">
+  <div id="id-box">
+    <h2>Who are you?</h2>
+    <p>Set your identity for local development. On GCP this comes from IAP.</p>
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Your Name</label>
+      <input id="id-name" type="text" placeholder="e.g. Luke H" value="">
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Role</label>
+      <select id="id-role">
+        <option value="gc_admin">GC Admin</option>
+        <option value="gc_approver">GC Approver</option>
+        <option value="gc_coordinator">GC Coordinator</option>
+        <option value="subcontractor_requester">Subcontractor</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:16px" id="id-company-wrap">
+      <label>Company (Subcontractors only)</label>
+      <select id="id-company"><option value="">— select —</option></select>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="saveIdentity()">Save & Continue</button>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const S = {
+  areas: null,       // areas.json
+  config: null,      // /api/meta
+  requests: [],      // /api/requests
+  companies: [],     // /api/companies
+  stats: {},         // /api/stats
+  currentSheet: 'SITE',
+  panX: 0, panY: 0, zoom: 1,
+  panning: false, startX: 0, startY: 0, startPanX: 0, startPanY: 0,
+  drawerRequest: null,
+  newReq: { step: 0, loc: null, form: {} },
+  user: { name:'', role:'gc_coordinator', company:'' },
+};
+
+// ═══════════════════════════════════════════════════════
+// IDENTITY
+// ═══════════════════════════════════════════════════════
+function loadIdentity() {
+  try { const u = JSON.parse(localStorage.getItem('sm.user')); if (u && u.name) { S.user = u; return true; } } catch(e){}
+  return false;
+}
+function saveIdentity() {
+  const name = document.getElementById('id-name').value.trim();
+  if (!name) { toast('Please enter your name', 'error'); return; }
+  const role = document.getElementById('id-role').value;
+  const company = document.getElementById('id-company').value;
+  if (role === 'subcontractor_requester' && !company) { toast('Select your company', 'error'); return; }
+  S.user = { name, role, company };
+  localStorage.setItem('sm.user', JSON.stringify(S.user));
+  document.getElementById('id-modal').classList.remove('open');
+  updateUserDisplay();
+  loadAll();
+}
+function openIdentity() {
+  document.getElementById('id-name').value = S.user.name;
+  document.getElementById('id-role').value = S.user.role;
+  populateIdCompanies();
+  document.getElementById('id-modal').classList.add('open');
+}
+function populateIdCompanies() {
+  const sel = document.getElementById('id-company');
+  sel.innerHTML = '<option value="">— GC Staff —</option>' + S.companies.map(c => `<option value="${c.id}" ${S.user.company==c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+  document.getElementById('id-company-wrap').style.display = '';
+}
+function updateUserDisplay() {
+  const roleLbl = { gc_admin:'GC Admin', gc_approver:'GC Approver', gc_coordinator:'GC Coordinator', subcontractor_requester:'Subcontractor' };
+  document.getElementById('user-name-display').textContent = S.user.name || 'Unknown';
+  document.getElementById('user-role-display').textContent = roleLbl[S.user.role] || S.user.role;
+  const rb = document.getElementById('role-badge');
+  rb.textContent = roleLbl[S.user.role] || S.user.role;
+  rb.style.display = '';
+  document.getElementById('admin-name').textContent = S.user.name;
+  document.getElementById('admin-role').textContent = roleLbl[S.user.role] || S.user.role;
+  document.getElementById('admin-company').textContent = S.user.company || '— GC —';
+}
+function canApprove() { return ['gc_admin','gc_approver'].includes(S.user.role); }
+function canCoordinate() { return ['gc_admin','gc_approver','gc_coordinator'].includes(S.user.role); }
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function navigate(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const v = document.getElementById('view-' + view);
+  if (v) v.classList.add('active');
+  const n = document.querySelector(`[data-view="${view}"]`);
+  if (n) n.classList.add('active');
+  const titles = { dashboard:'Dashboard', map:'Site Map', requests:'Requests & Approvals',
+    active:'Active Scaffold Register', inventory:'Laydown Inventory', returns:'Returns & Removals',
+    contractors:'Contractors', reports:'Reports & Exports', admin:'Admin / Settings' };
+  document.getElementById('topbar-title').textContent = titles[view] || view;
+  if (view === 'map') { setTimeout(initMap, 50); }
+  if (view === 'requests') renderRequestsView();
+  if (view === 'active') renderActiveView();
+  if (view === 'returns') renderReturnsView();
+  if (view === 'contractors') renderContractorsView();
+  if (view === 'admin') loadStorageInfo();
+}
+document.querySelectorAll('.nav-item').forEach(n => {
+  n.addEventListener('click', () => navigate(n.dataset.view));
+});
+
+// ═══════════════════════════════════════════════════════
+// API
+// ═══════════════════════════════════════════════════════
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type':'application/json' } };
+  if (body) opts.body = JSON.stringify({ ...body, by: S.user.name });
+  const r = await fetch('/api' + path, opts);
+  const j = await r.json().catch(() => ({ error: 'Bad response' }));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+async function loadAll() {
+  try {
+    const [reqs, cos, stats, act] = await Promise.all([
+      api('GET','/requests'),
+      api('GET','/companies'),
+      api('GET','/stats'),
+      api('GET','/activity'),
+    ]);
+    S.requests = reqs.requests || [];
+    S.companies = cos.companies || [];
+    S.stats = stats;
+    renderDashboard(stats, act.activity || []);
+    updateBadges();
+  } catch(e) { toast('Load error: ' + e.message, 'error'); }
+}
+
+async function loadStorageInfo() {
+  try {
+    const j = await api('GET','/storage-info');
+    document.getElementById('storage-info').innerHTML = '<pre style="font-size:11px;white-space:pre-wrap">' + JSON.stringify(j, null, 2) + '</pre>';
+  } catch(e) { document.getElementById('storage-info').textContent = 'Error: ' + e.message; }
+}
+
+// ═══════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════
+function renderDashboard(stats, activity) {
+  const sg = document.getElementById('stat-grid');
+  const cards = [
+    { label:'Total Requests', key:'total', cls:'blue' },
+    { label:'Pending Review', key:'pending', cls:'warn' },
+    { label:'Approved', key:'approved', cls:'green' },
+    { label:'Active / Installed', key:'installed', cls:'purple' },
+    { label:'Due Soon (7d)', key:'due_soon', cls:'warn' },
+    { label:'Overdue', key:'overdue', cls:'danger' },
+    { label:'Ready Removal', key:'ready_removal', cls:'teal' },
+  ];
+  sg.innerHTML = cards.map(c => `<div class="stat-card ${c.cls}" onclick="navigate('requests')"><div class="label">${c.label}</div><div class="val">${stats[c.key] ?? 0}</div></div>`).join('');
+
+  const feed = document.getElementById('activity-feed');
+  if (!activity.length) { feed.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px 0">No recent activity.</div>'; }
+  else {
+    feed.innerHTML = activity.slice(0,10).map(a => `<div class="activity-item"><div class="activity-dot"></div><div class="activity-ts">${fmtDateShort(a.created_at)}</div><div class="activity-txt"><b>${esc(a.actor||'?')}</b> — ${esc(a.action)} <span style="color:var(--muted)">Req #${a.request_id}</span> ${a.note ? '— ' + esc(a.note) : ''}</div></div>`).join('');
+  }
+
+  const pending = S.requests.filter(r => ['submitted','under_review','needs_info'].includes(r.status)).slice(0,8);
+  const pl = document.getElementById('pending-list');
+  if (!pending.length) { pl.innerHTML = '<div style="padding:16px;font-size:13px;color:var(--muted)">No pending requests.</div>'; }
+  else {
+    pl.innerHTML = '<table><tbody>' + pending.map(r => `<tr onclick="openDrawer(${r.id})"><td style="padding:9px 12px"><b style="font-size:12px">#${r.id}</b> ${esc(r.area_code||'')} <div style="font-size:11px;color:var(--muted)">${esc(r.company_name||'')}</div></td><td style="padding:9px 12px">${statusBadge(r.status)}</td></tr>`).join('') + '</tbody></table>';
+  }
+}
+
+function updateBadges() {
+  const n = S.requests.filter(r => ['submitted','under_review','needs_info'].includes(r.status)).length;
+  const b = document.getElementById('badge-requests');
+  b.textContent = n;
+  b.style.display = n ? '' : 'none';
+}
+
+// ═══════════════════════════════════════════════════════
+// MAP VIEW
+// ═══════════════════════════════════════════════════════
+let svgPanInit = false;
+function initMap() {
+  if (!S.areas) return;
+  renderSheet(S.currentSheet);
+  if (!svgPanInit) {
+    svgPanInit = true;
+    const c = document.getElementById('svg-container');
+    c.addEventListener('mousedown', e => { S.panning=true; S.startX=e.clientX; S.startY=e.clientY; S.startPanX=S.panX; S.startPanY=S.panY; c.classList.add('panning'); });
+    window.addEventListener('mousemove', e => { if (!S.panning) return; S.panX=S.startPanX+(e.clientX-S.startX); S.panY=S.startPanY+(e.clientY-S.startY); applyTransform(); });
+    window.addEventListener('mouseup', () => { S.panning=false; document.getElementById('svg-container').classList.remove('panning'); });
+    c.addEventListener('wheel', e => { e.preventDefault(); const f=e.deltaY<0?1.12:0.9; const nz=Math.max(0.3,Math.min(8,S.zoom*f)); const rect=c.getBoundingClientRect(); const mx=e.clientX-rect.left; const my=e.clientY-rect.top; S.panX=mx-(mx-S.panX)*(nz/S.zoom); S.panY=my-(my-S.panY)*(nz/S.zoom); S.zoom=nz; applyTransform(); }, {passive:false});
+  }
+}
+function applyTransform() {
+  document.getElementById('plan-svg').style.transform = `translate(${S.panX}px,${S.panY}px) scale(${S.zoom})`;
+}
+function mapHome() { S.currentSheet='SITE'; S.panX=0;S.panY=0;S.zoom=1; renderSheet('SITE'); applyTransform(); }
+function renderSheet(sheetId) {
+  S.currentSheet = sheetId;
+  const sheet = S.areas.sheets[sheetId];
+  if (!sheet) return;
+  const svg = document.getElementById('plan-svg');
+  const c = document.getElementById('svg-container');
+  svg.setAttribute('width', sheet.width);
+  svg.setAttribute('height', sheet.height);
+  svg.setAttribute('viewBox', `0 0 ${sheet.width} ${sheet.height}`);
+  // Fit to container
+  const cw = c.clientWidth || 800; const ch = c.clientHeight || 520;
+  S.zoom = Math.min(cw/sheet.width, ch/sheet.height) * 0.95;
+  S.panX = (cw - sheet.width*S.zoom)/2; S.panY = (ch - sheet.height*S.zoom)/2;
+  applyTransform();
+
+  // Background
+  let html = `<rect width="${sheet.width}" height="${sheet.height}" fill="#fff" stroke="#ccc" stroke-width="1"/>`;
+  // Grid lines
+  for (let x=0;x<=sheet.width;x+=200) html+=`<line x1="${x}" y1="0" x2="${x}" y2="${sheet.height}" stroke="#f0f0f0" stroke-width="1"/>`;
+  for (let y=0;y<=sheet.height;y+=200) html+=`<line x1="0" y1="${y}" x2="${sheet.width}" y2="${y}" stroke="#f0f0f0" stroke-width="1"/>`;
+
+  // Zones
+  sheet.zones.forEach(z => {
+    const isParent = S.areas.group_sheet && S.areas.group_sheet[z.code];
+    html += `<g class="zone-overlay" onclick="zoneClick('${z.code}','${sheetId}')" data-code="${z.code}">
+      <path d="${z.path}" fill="${z.color}" stroke="${z.color.slice(0,7)}" stroke-width="1.5"/>
+      <text x="${(z.bbox[0]+z.bbox[2])/2}" y="${(z.bbox[1]+z.bbox[3])/2}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="600" fill="#374151" pointer-events="none">${esc(z.name)}</text>
+      ${isParent?`<text x="${(z.bbox[0]+z.bbox[2])/2}" y="${(z.bbox[1]+z.bbox[3])/2+22}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#6b7280" pointer-events="none">(click to zoom)</text>`:''}
+    </g>`;
+  });
+
+  svg.innerHTML = html;
+  renderPins();
+  updateBreadcrumb(sheetId);
+}
+function zoneClick(code, sheetId) {
+  const goSheet = S.areas.group_sheet && S.areas.group_sheet[code];
+  if (goSheet) {
+    S.panX=0;S.panY=0;S.zoom=1;
+    renderSheet(goSheet);
+  }
+}
+function updateBreadcrumb(sheetId) {
+  const sheet = S.areas.sheets[sheetId];
+  const bc = document.getElementById('map-breadcrumb');
+  if (sheetId === 'SITE') { bc.innerHTML = '<b>SITE</b>'; }
+  else { bc.innerHTML = `<a href="#" onclick="mapHome();return false" style="color:var(--primary)">SITE</a> › <b>${esc(sheet?.title||sheetId)}</b>`; }
+}
+const PIN_COLORS = {
+  submitted:'#3b82f6', under_review:'#f59e0b', needs_info:'#f43f5e',
+  approved:'#22c55e', checked_out:'#06b6d4', installed:'#8b5cf6',
+  ready_removal:'#f97316', closed:'#9ca3af', denied:'#9ca3af', cancelled:'#9ca3af'
+};
+function renderPins() {
+  const sheet = S.areas.sheets[S.currentSheet];
+  if (!sheet) return;
+  const svg = document.getElementById('plan-svg');
+  const statusFilter = document.getElementById('map-status-filter')?.value || '';
+  // remove old pins
+  svg.querySelectorAll('.pin').forEach(p => p.remove());
+  const reqs = S.requests.filter(r => {
+    const inSheet = r.area_group === S.currentSheet || (S.currentSheet==='SITE' && true);
+    const inStatus = !statusFilter || r.status === statusFilter;
+    return inSheet && inStatus && r.loc_x != null && r.loc_y != null;
+  });
+  const fragment = document.createElementNS('http://www.w3.org/2000/svg','g');
+  reqs.forEach(r => {
+    const zone = sheet.zones.find(z => z.code === r.area_code);
+    if (!zone && S.currentSheet !== 'SITE') return;
+    let px, py;
+    if (zone) {
+      const bb = zone.bbox;
+      px = bb[0] + r.loc_x*(bb[2]-bb[0]);
+      py = bb[1] + r.loc_y*(bb[3]-bb[1]);
+    } else {
+      // Site view: find zone by area_group
+      const groupZone = sheet.zones.find(z => z.code === r.area_group);
+      if (!groupZone) return;
+      const bb = groupZone.bbox;
+      px = bb[0] + (r.loc_x||0.5)*(bb[2]-bb[0]);
+      py = bb[1] + (r.loc_y||0.5)*(bb[3]-bb[1]);
+    }
+    const color = PIN_COLORS[r.status] || '#6b7280';
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','pin');
+    g.setAttribute('transform',`translate(${px},${py})`);
+    g.setAttribute('title',`#${r.id}`);
+    g.innerHTML = `<circle r="10" fill="${color}"/><text y="0" font-size="10">${r.id}</text>`;
+    g.addEventListener('click', e => { e.stopPropagation(); openDrawer(r.id); });
+    fragment.appendChild(g);
+  });
+  svg.appendChild(fragment);
+}
+
+// ═══════════════════════════════════════════════════════
+// REQUESTS VIEW
+// ═══════════════════════════════════════════════════════
+function renderRequestsView() {
+  const q = (document.getElementById('req-search')?.value||'').toLowerCase();
+  const st = document.getElementById('req-status')?.value||'';
+  const pr = document.getElementById('req-priority')?.value||'';
+  let list = S.requests.filter(r =>
+    (!q || `${r.id} ${r.area_code} ${r.area_group} ${r.company_name||''} ${r.description||''}`.toLowerCase().includes(q)) &&
+    (!st || r.status===st) && (!pr || r.priority===pr)
+  );
+  const tbody = document.getElementById('requests-tbody');
+  tbody.innerHTML = list.length ? list.map(r => `
+    <tr onclick="openDrawer(${r.id})">
+      <td><b>#${r.id}</b></td>
+      <td>${esc(r.area_code||'')} <span style="color:var(--muted);font-size:11px">${esc(r.area_group||'')}</span></td>
+      <td style="font-size:12px">${esc(r.scaffold_type||'')}</td>
+      <td>${prioBadge(r.priority)}</td>
+      <td style="font-size:12px">${fmtDate(r.requested_start)}</td>
+      <td style="font-size:12px">${esc(r.company_name||'')}</td>
+      <td>${statusBadge(r.status)}</td>
+    </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">No requests found.</td></tr>';
+}
+
+// ═══════════════════════════════════════════════════════
+// ACTIVE VIEW
+// ═══════════════════════════════════════════════════════
+function renderActiveView() {
+  populateCompanyFilter('active-company');
+  const q = (document.getElementById('active-search')?.value||'').toLowerCase();
+  const co = document.getElementById('active-company')?.value||'';
+  const active = S.requests.filter(r => ['checked_out','installed','ready_removal'].includes(r.status) &&
+    (!q || `${r.id} ${r.area_code} ${r.company_name||''}`.toLowerCase().includes(q)) &&
+    (!co || String(r.company_id)===co)
+  );
+  const today = Date.now();
+  const tbody = document.getElementById('active-tbody');
+  tbody.innerHTML = active.length ? active.map(r => {
+    const removal = r.approved_removal ? new Date(r.approved_removal) : null;
+    const daysLeft = removal ? Math.ceil((removal-today)/86400000) : null;
+    let bandCls = '';
+    if (daysLeft !== null) {
+      if (daysLeft < 0) bandCls = 'band-overdue';
+      else if (daysLeft <= 1) bandCls = 'band-urgent';
+      else if (daysLeft <= 3) bandCls = 'band-warning';
+      else if (daysLeft <= 7) bandCls = 'band-upcoming';
+    }
+    return `<tr class="${bandCls}" onclick="openDrawer(${r.id})">
+      <td><b>#${r.id}</b></td>
+      <td>${esc(r.area_code||'')} <span style="color:var(--muted);font-size:11px">${esc(r.area_group||'')}</span></td>
+      <td style="font-size:12px">${esc(r.scaffold_type||'')}</td>
+      <td style="font-size:12px">${esc(r.company_name||'')}</td>
+      <td style="font-size:12px">${fmtDate(r.installed_at)}</td>
+      <td style="font-size:12px">${fmtDate(r.approved_removal)}</td>
+      <td>${statusBadge(r.status)}</td>
+      <td style="font-size:12px;font-weight:600">${daysLeft===null?'—':daysLeft<0?`${Math.abs(daysLeft)}d overdue`:`${daysLeft}d`}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted)">No active scaffold.</td></tr>';
+}
+
+// ═══════════════════════════════════════════════════════
+// RETURNS VIEW
+// ═══════════════════════════════════════════════════════
+function renderReturnsView() {
+  const list = S.requests.filter(r => r.status === 'ready_removal');
+  const tbody = document.getElementById('returns-tbody');
+  tbody.innerHTML = list.length ? list.map(r => `
+    <tr onclick="openDrawer(${r.id})">
+      <td><b>#${r.id}</b></td>
+      <td>${esc(r.area_code||'')} ${esc(r.area_group||'')}</td>
+      <td style="font-size:12px">${esc(r.company_name||'')}</td>
+      <td style="font-size:12px">${fmtDate(r.approved_removal)}</td>
+      <td>${statusBadge(r.status)}</td>
+      <td><button class="btn btn-success" style="font-size:11px;padding:4px 10px" onclick="event.stopPropagation();doAction(${r.id},'verify_removal')">Verify Removal</button></td>
+    </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">No items ready for removal.</td></tr>';
+}
+
+// ═══════════════════════════════════════════════════════
+// CONTRACTORS VIEW
+// ═══════════════════════════════════════════════════════
+function renderContractorsView() {
+  const tbody = document.getElementById('contractors-tbody');
+  tbody.innerHTML = S.companies.map(c => {
+    const open = S.requests.filter(r => r.company_id===c.id && !['closed','cancelled','denied'].includes(r.status)).length;
+    return `<tr><td>${c.id}</td><td><b>${esc(c.name)}</b></td><td style="font-size:12px">${esc(c.contact_name||'')} ${esc(c.contact_email||'')}</td><td>${open}</td></tr>`;
+  }).join('') || '<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--muted)">No companies registered.</td></tr>';
+}
+
+// ═══════════════════════════════════════════════════════
+// DRAWER
+// ═══════════════════════════════════════════════════════
+async function openDrawer(id) {
+  const r = S.requests.find(x => x.id===id);
+  if (!r) return;
+  S.drawerRequest = r;
+  document.getElementById('drawer-title').textContent = `Request #${r.id}`;
+  renderDrawerBody(r);
+  renderDrawerActions(r);
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawer-backdrop').classList.add('open');
+  // Fetch history
+  try {
+    const j = await api('GET',`/requests/${id}`);
+    if (j.history) renderDrawerHistory(j.history);
+  } catch(e) {}
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawer-backdrop').classList.remove('open');
+  S.drawerRequest = null;
+}
+function field(label, val) { return `<div class="field-row"><label>${label}</label><div class="val">${val||'—'}</div></div>`; }
+function renderDrawerBody(r) {
+  document.getElementById('drawer-body').innerHTML = `
+    ${field('Status', statusBadge(r.status))}
+    ${field('Priority', prioBadge(r.priority))}
+    <div class="field-section">Location</div>
+    ${field('Area Group', r.area_group)} ${field('Zone', r.area_code)}
+    ${field('Description', esc(r.description||''))}
+    <div class="field-section">Dates</div>
+    ${field('Requested Start', fmtDate(r.requested_start))} ${field('Requested Removal', fmtDate(r.requested_removal))}
+    ${field('Approved Start', fmtDate(r.approved_start))} ${field('Approved Removal', fmtDate(r.approved_removal))}
+    ${field('Installed', fmtDate(r.installed_at))} ${field('Removal Verified', fmtDate(r.removal_verified_at))}
+    <div class="field-section">Scaffold Details</div>
+    ${field('Type', esc(r.scaffold_type||''))} ${field('Quantity', r.quantity ? `${r.quantity} ${r.unit||''}` : '—')}
+    ${field('Erector Company', esc(r.company_name||''))} ${field('Requested By', esc(r.created_by||''))}
+    ${field('Work Order / Tag', esc(r.work_order||''))} ${field('Permit #', esc(r.permit_number||''))}
+    ${r.scope_of_work ? field('Scope of Work', `<div style="white-space:pre-wrap;font-size:13px">${esc(r.scope_of_work)}</div>`) : ''}
+    <div class="field-section" id="drawer-history-label">History</div>
+    <div id="drawer-history"></div>
+  `;
+}
+function renderDrawerHistory(history) {
+  document.getElementById('drawer-history').innerHTML = history.map(h =>
+    `<div class="history-item"><span class="ts">${fmtDateShort(h.created_at)}</span><span class="msg"><b>${esc(h.actor||'?')}</b> — ${esc(h.action)} ${h.note?'— '+esc(h.note):''}</span></div>`
+  ).join('') || '<div style="font-size:12px;color:var(--muted)">No history.</div>';
+}
+function renderDrawerActions(r) {
+  const da = document.getElementById('drawer-actions');
+  const btns = [];
+  if (canApprove()) {
+    if (r.status==='submitted'||r.status==='under_review') {
+      btns.push(`<button class="btn btn-success" onclick="promptApprove(${r.id})">✓ Approve</button>`);
+      btns.push(`<button class="btn btn-warn" onclick="promptAction(${r.id},'needs_info','Reason for returning to requester:')">↩ Needs Info</button>`);
+      btns.push(`<button class="btn btn-danger" onclick="promptAction(${r.id},'deny','Reason for denial:')">✗ Deny</button>`);
+    }
+    if (r.status==='approved') {
+      btns.push(`<button class="btn btn-secondary" onclick="doAction(${r.id},'checkout')">📦 Checkout Materials</button>`);
+    }
+    if (r.status==='checked_out') {
+      btns.push(`<button class="btn btn-primary" onclick="doAction(${r.id},'install')">🔧 Mark Installed</button>`);
+    }
+    if (r.status==='installed') {
+      btns.push(`<button class="btn btn-warn" onclick="doAction(${r.id},'ready_removal')">📋 Ready for Removal</button>`);
+    }
+    if (r.status==='ready_removal') {
+      btns.push(`<button class="btn btn-success" onclick="doAction(${r.id},'verify_removal')">✓ Verify Removal</button>`);
+    }
+  }
+  if (!['closed','cancelled','denied'].includes(r.status)) {
+    btns.push(`<button class="btn btn-danger" onclick="promptAction(${r.id},'cancel','Reason for cancellation:')">Cancel</button>`);
+  }
+  da.innerHTML = btns.join('') || '<span style="color:var(--muted);font-size:12px">No actions available.</span>';
+}
+
+async function doAction(id, action, body={}) {
+  try {
+    await api('POST', `/requests/${id}/${action}`, body);
+    toast(action.replace(/_/g,' ') + ' successful', 'success');
+    await loadAll();
+    const r = S.requests.find(x=>x.id===id);
+    if (r && S.drawerRequest) { S.drawerRequest=r; renderDrawerBody(r); renderDrawerActions(r); }
+    if (['ready_removal','installed'].includes(action)) renderReturnsView();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+function promptApprove(id) {
+  const r = S.requests.find(x=>x.id===id);
+  if (!r) return;
+  const today = new Date().toISOString().slice(0,10);
+  const html = `
+    <div style="padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;max-width:420px;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:300;box-shadow:0 8px 32px rgba(0,0,0,.2)">
+      <h3 style="margin-bottom:12px;font-size:14px">Approve Request #${id}</h3>
+      <div class="form-group" style="margin-bottom:10px"><label>Approved Start Date</label><input type="date" id="ap-start" value="${r.requested_start||today}"></div>
+      <div class="form-group" style="margin-bottom:14px"><label>Approved Removal Date</label><input type="date" id="ap-rem" value="${r.requested_removal||''}"></div>
+      <div class="form-group" style="margin-bottom:14px"><label>Notes (optional)</label><textarea id="ap-note" rows="2" style="width:100%;border:1px solid var(--border);border-radius:6px;padding:6px;font-family:inherit"></textarea></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-success" onclick="submitApprove(${id})">✓ Approve</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('approve-popup').remove()">Cancel</button>
+      </div>
+    </div>`;
+  const d = document.createElement('div'); d.id='approve-popup'; d.style.cssText='position:fixed;inset:0;z-index:299;background:rgba(0,0,0,.3)'; d.innerHTML=html; document.body.appendChild(d);
+}
+async function submitApprove(id) {
+  const start=document.getElementById('ap-start')?.value;
+  const rem=document.getElementById('ap-rem')?.value;
+  const note=document.getElementById('ap-note')?.value||'';
+  document.getElementById('approve-popup')?.remove();
+  await doAction(id,'approve',{approved_start:start,approved_removal:rem,note});
+}
+function promptAction(id, action, label) {
+  const d = document.createElement('div'); d.id='action-popup';
+  d.style.cssText='position:fixed;inset:0;z-index:299;background:rgba(0,0,0,.3)';
+  d.innerHTML=`<div style="padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;max-width:380px;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 8px 32px rgba(0,0,0,.2)"><h3 style="margin-bottom:10px;font-size:14px">${esc(label)}</h3><textarea id="action-note" rows="3" style="width:100%;border:1px solid var(--border);border-radius:6px;padding:6px;font-family:inherit;margin-bottom:12px"></textarea><div style="display:flex;gap:8px"><button class="btn btn-primary" onclick="submitAction(${id},'${action}')">OK</button><button class="btn btn-secondary" onclick="document.getElementById('action-popup').remove()">Cancel</button></div></div>`;
+  document.body.appendChild(d);
+}
+async function submitAction(id, action) {
+  const note = document.getElementById('action-note')?.value||'';
+  document.getElementById('action-popup')?.remove();
+  await doAction(id, action, {note});
+}
+
+// ═══════════════════════════════════════════════════════
+// NEW REQUEST WIZARD
+// ═══════════════════════════════════════════════════════
+function openNewRequest() {
+  S.newReq = { step: 0, loc: null, form: {} };
+  document.getElementById('modal-backdrop').classList.add('open');
+  renderWizardStep();
+}
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+}
+function renderWizardStep() {
+  const steps = ['Location','Details','Review'];
+  const stepBar = steps.map((s,i) => `<div class="wizard-step ${i===S.newReq.step?'active':i<S.newReq.step?'done':''}">${s}</div>`).join('');
+  document.getElementById('modal-body').innerHTML = `<div class="wizard-steps">${stepBar}</div>${getStepContent(S.newReq.step)}`;
+  const foot = document.getElementById('modal-foot');
+  if (S.newReq.step===0) {
+    foot.innerHTML=`<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="wizardNext()">Next →</button>`;
+  } else if (S.newReq.step===1) {
+    foot.innerHTML=`<button class="btn btn-secondary" onclick="S.newReq.step--;renderWizardStep()">← Back</button><button class="btn btn-primary" onclick="wizardNext()">Next →</button>`;
+  } else {
+    foot.innerHTML=`<button class="btn btn-secondary" onclick="S.newReq.step--;renderWizardStep()">← Back</button><button class="btn btn-success" onclick="submitRequest()">✓ Submit Request</button>`;
+  }
+  if (S.newReq.step===0) initZonePicker();
+}
+function getStepContent(step) {
+  if (step===0) return getZonePickerHTML();
+  if (step===1) return getDetailsFormHTML();
+  return getReviewHTML();
+}
+
+// STEP 0: Zone Picker
+function getZonePickerHTML() {
+  const loc = S.newReq.loc;
+  return `
+    <div style="margin-bottom:10px">
+      <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">Select the location for this scaffold request. Click a zone to zoom in, then click to place your pin.</label>
+      <div style="font-size:12px;margin-bottom:8px;color:var(--text)">
+        <b>Sheet:</b> <span id="picker-sheet-label">SITE</span>
+        ${loc ? `&nbsp;|&nbsp;<b>Zone:</b> ${esc(loc.area_group)} › ${esc(loc.area_code)}` : ''}
+        &nbsp;<button class="btn btn-secondary" style="font-size:11px;padding:3px 8px" onclick="resetPickerToSite()">⌂ Reset</button>
+      </div>
+      <svg id="zone-picker-svg" viewBox="0 0 2000 1500" preserveAspectRatio="xMidYMid meet" style="width:100%;height:260px"></svg>
+    </div>
+    <div id="picker-status" style="font-size:13px;padding:8px;background:#f8fafc;border-radius:6px;border:1px solid var(--border)">
+      ${loc ? `<b>Selected:</b> ${esc(loc.area_group)} › ${esc(loc.area_code)}` : '<span style="color:var(--muted)">No location selected — click a zone.</span>'}
+    </div>
+  `;
+}
+let pickerSheet = 'SITE';
+function resetPickerToSite() { pickerSheet='SITE'; S.newReq.loc=null; initZonePicker(); document.getElementById('picker-status').innerHTML='<span style="color:var(--muted)">No location selected — click a zone.</span>'; }
+function initZonePicker() {
+  const svg = document.getElementById('zone-picker-svg');
+  if (!svg || !S.areas) return;
+  const sheet = S.areas.sheets[pickerSheet];
+  if (!sheet) return;
+  svg.setAttribute('viewBox', `0 0 ${sheet.width} ${sheet.height}`);
+  document.getElementById('picker-sheet-label').textContent = sheet.title || pickerSheet;
+  let html = `<rect width="${sheet.width}" height="${sheet.height}" fill="#fff"/>`;
+  sheet.zones.forEach(z => {
+    const canDrillDown = S.areas.group_sheet && S.areas.group_sheet[z.code];
+    html += `<g class="zone-pick" onclick="pickerClick('${z.code}')">
+      <path d="${z.path}" fill="${z.color}" stroke="${z.color.slice(0,7)}" stroke-width="2"/>
+      <text x="${(z.bbox[0]+z.bbox[2])/2}" y="${(z.bbox[1]+z.bbox[3])/2}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#374151" pointer-events="none">${esc(z.name)}</text>
+      ${canDrillDown?`<text x="${(z.bbox[0]+z.bbox[2])/2}" y="${(z.bbox[1]+z.bbox[3])/2+18}" text-anchor="middle" dominant-baseline="central" font-size="10" fill="#6b7280" pointer-events="none">click to zoom</text>`:''}
+    </g>`;
+  });
+  if (S.newReq.loc && pickerSheet !== 'SITE') {
+    const zone = sheet.zones.find(z => z.code === S.newReq.loc.area_code);
+    if (zone) {
+      const px = zone.bbox[0] + (S.newReq.loc.loc_x||0.5)*(zone.bbox[2]-zone.bbox[0]);
+      const py = zone.bbox[1] + (S.newReq.loc.loc_y||0.5)*(zone.bbox[3]-zone.bbox[1]);
+      html += `<circle cx="${px}" cy="${py}" r="12" fill="#ef4444" stroke="#fff" stroke-width="2"/>`;
+    }
+  }
+  svg.innerHTML = html;
+}
+function pickerClick(code) {
+  const drillTo = S.areas.group_sheet && S.areas.group_sheet[code];
+  if (drillTo && pickerSheet==='SITE') {
+    pickerSheet = drillTo;
+    // Now on sub-sheet, clicking will set location
+    initZonePicker();
+    document.getElementById('picker-sheet-label').textContent = S.areas.sheets[drillTo]?.title || drillTo;
+    return;
+  }
+  // Set location
+  const zone = S.areas.sheets[pickerSheet]?.zones.find(z => z.code===code);
+  S.newReq.loc = { area_group: pickerSheet, area_code: code, loc_x: 0.5, loc_y: 0.5 };
+  document.getElementById('picker-status').innerHTML = `<b>Selected:</b> ${esc(pickerSheet)} › ${esc(code)} ${zone?'— '+esc(zone.name):''}`;
+  initZonePicker();
+}
+
+// STEP 1: Details Form
+function getDetailsFormHTML() {
+  const cfg = S.config || {};
+  const types = (cfg.scaffold_types||[]).map(t=>`<option value="${esc(t)}" ${S.newReq.form.scaffold_type===t?'selected':''}>${esc(t)}</option>`).join('');
+  const units = (cfg.units||[]).map(u=>`<option value="${esc(u)}" ${S.newReq.form.unit===u?'selected':''}>${esc(u)}</option>`).join('');
+  const prios = (cfg.priorities||['Normal','Urgent','Emergency']).map(p=>`<option value="${p}" ${S.newReq.form.priority===p?'selected':''}>${p}</option>`).join('');
+  const cos = S.companies.map(c=>`<option value="${c.id}" ${S.newReq.form.company_id==c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+  return `
+    <div class="form-grid">
+      <div class="form-group"><label>Scaffold Type <span class="form-required">*</span></label><select id="f-type" required><option value="">— select —</option>${types}</select></div>
+      <div class="form-group"><label>Priority</label><select id="f-priority">${prios}</select></div>
+      <div class="form-group"><label>Quantity</label><input type="number" id="f-qty" min="1" value="${S.newReq.form.quantity||''}"></div>
+      <div class="form-group"><label>Unit</label><select id="f-unit"><option value="">—</option>${units}</select></div>
+      <div class="form-group"><label>Erector Company <span class="form-required">*</span></label><select id="f-company"><option value="">— select —</option>${cos}</select></div>
+      <div class="form-group"><label>Work Order / Tag #</label><input type="text" id="f-wo" value="${S.newReq.form.work_order||''}"></div>
+      <div class="form-group"><label>Requested Start Date <span class="form-required">*</span></label><input type="date" id="f-start" value="${S.newReq.form.requested_start||''}"></div>
+      <div class="form-group"><label>Requested Removal Date</label><input type="date" id="f-removal" value="${S.newReq.form.requested_removal||''}"></div>
+      <div class="form-group span2"><label>Scope of Work <span class="form-required">*</span></label><textarea id="f-scope" rows="3">${S.newReq.form.scope_of_work||''}</textarea></div>
+      <div class="form-group span2"><label>Additional Description</label><textarea id="f-desc" rows="2">${S.newReq.form.description||''}</textarea></div>
+    </div>`;
+}
+function collectForm() {
+  S.newReq.form = {
+    scaffold_type: document.getElementById('f-type')?.value||'',
+    priority: document.getElementById('f-priority')?.value||'Normal',
+    quantity: parseFloat(document.getElementById('f-qty')?.value||'0')||null,
+    unit: document.getElementById('f-unit')?.value||'',
+    company_id: parseInt(document.getElementById('f-company')?.value||'0')||null,
+    work_order: document.getElementById('f-wo')?.value||'',
+    requested_start: document.getElementById('f-start')?.value||'',
+    requested_removal: document.getElementById('f-removal')?.value||'',
+    scope_of_work: document.getElementById('f-scope')?.value||'',
+    description: document.getElementById('f-desc')?.value||'',
+  };
+}
+
+// STEP 2: Review
+function getReviewHTML() {
+  const loc = S.newReq.loc || {};
+  const f = S.newReq.form;
+  const co = S.companies.find(c=>c.id==f.company_id);
+  return `
+    <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:16px;font-size:13px">
+      <div class="field-section">Location</div>
+      ${field('Area Group', esc(loc.area_group||'—'))} ${field('Zone', esc(loc.area_code||'—'))}
+      <div class="field-section">Scaffold Details</div>
+      ${field('Type', esc(f.scaffold_type||'—'))} ${field('Priority', prioBadge(f.priority||'Normal'))}
+      ${field('Quantity', f.quantity?`${f.quantity} ${f.unit||''}`:' —')} ${field('Company', esc(co?.name||'—'))}
+      ${field('Requested Start', fmtDate(f.requested_start))} ${field('Requested Removal', fmtDate(f.requested_removal))}
+      ${f.scope_of_work ? field('Scope of Work', `<div style="white-space:pre-wrap">${esc(f.scope_of_work)}</div>`) : ''}
+    </div>`;
+}
+
+function wizardNext() {
+  if (S.newReq.step===0) {
+    if (!S.newReq.loc) { toast('Please select a location on the map', 'error'); return; }
+  }
+  if (S.newReq.step===1) {
+    collectForm();
+    if (!S.newReq.form.scaffold_type) { toast('Select scaffold type', 'error'); return; }
+    if (!S.newReq.form.company_id) { toast('Select company', 'error'); return; }
+    if (!S.newReq.form.requested_start) { toast('Enter requested start date', 'error'); return; }
+    if (!S.newReq.form.scope_of_work.trim()) { toast('Describe scope of work', 'error'); return; }
+  }
+  S.newReq.step = Math.min(2, S.newReq.step+1);
+  renderWizardStep();
+}
+
+async function submitRequest() {
+  const payload = { ...S.newReq.form, ...S.newReq.loc };
+  try {
+    const r = await api('POST','/requests', payload);
+    closeModal();
+    toast(`Request #${r.id} submitted`, 'success');
+    await loadAll();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════
+// ADD COMPANY
+// ═══════════════════════════════════════════════════════
+function openAddCompany() {
+  const d = document.createElement('div'); d.id='co-popup';
+  d.style.cssText='position:fixed;inset:0;z-index:299;background:rgba(0,0,0,.35)';
+  d.innerHTML=`<div style="padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:8px;width:360px;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 8px 32px rgba(0,0,0,.2)"><h3 style="margin-bottom:14px;font-size:14px">Add Company</h3><div class="form-group" style="margin-bottom:10px"><label>Company Name *</label><input type="text" id="co-name"></div><div class="form-group" style="margin-bottom:10px"><label>Contact Name</label><input type="text" id="co-contact"></div><div class="form-group" style="margin-bottom:14px"><label>Contact Email</label><input type="email" id="co-email"></div><div style="display:flex;gap:8px"><button class="btn btn-primary" onclick="submitCompany()">Add</button><button class="btn btn-secondary" onclick="document.getElementById('co-popup').remove()">Cancel</button></div></div>`;
+  document.body.appendChild(d);
+}
+async function submitCompany() {
+  const name = document.getElementById('co-name')?.value.trim();
+  if (!name) { toast('Enter company name','error'); return; }
+  const contact_name = document.getElementById('co-contact')?.value.trim();
+  const contact_email = document.getElementById('co-email')?.value.trim();
+  document.getElementById('co-popup')?.remove();
+  try {
+    await api('POST','/companies',{name,contact_name,contact_email});
+    toast('Company added','success');
+    const j = await api('GET','/companies');
+    S.companies = j.companies||[];
+    renderContractorsView();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtDate(s) { if (!s) return '—'; const d=new Date(s); return isNaN(d)?s:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+function fmtDateShort(s) { if (!s) return '—'; const d=new Date(s); return isNaN(d)?s:d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function statusBadge(s) { return `<span class="badge badge-${s}">${(s||'').replace(/_/g,' ')}</span>`; }
+function prioBadge(p) { return `<span class="badge badge-${p||'Normal'}">${p||'Normal'}</span>`; }
+function populateCompanyFilter(selId) {
+  const sel = document.getElementById(selId);
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All companies</option>' + S.companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  sel.value = cur;
+}
+function exportCSV() { window.open('/api/export.csv','_blank'); }
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = 'toast-item' + (type?' '+type:'');
+  el.textContent = msg;
+  t.appendChild(el);
+  setTimeout(()=>el.remove(), 3800);
+}
+
+// ═══════════════════════════════════════════════════════
+// BOOTSTRAP
+// ═══════════════════════════════════════════════════════
+async function boot() {
+  // Load areas.json
+  try { const r=await fetch('/static/plan/areas.json'); S.areas=await r.json(); } catch(e){}
+
+  // Load meta/config
+  try { const r=await api('GET','/meta'); S.config=r; document.getElementById('project-name').textContent=r.project||''; } catch(e){}
+
+  // Load companies first (needed for identity modal)
+  try { const j=await api('GET','/companies'); S.companies=j.companies||[]; } catch(e){}
+
+  // Check identity
+  if (!loadIdentity()) {
+    openIdentity();
+    return;
+  }
+  updateUserDisplay();
+  loadAll();
+}
+
+boot();
+</script>
+</body>
+</html>

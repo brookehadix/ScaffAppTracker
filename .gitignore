@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+data/scaffold_mgmt.db
+data/uploads/
+*.env
+.env
