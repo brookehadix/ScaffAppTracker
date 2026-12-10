@@ -108,7 +108,7 @@ EDITABLE = [
     "company_name", "requester_name", "requester_email", "requester_contact",
     "sheet_code", "zone_code", "zone_name", "loc_x", "loc_y", "location_note",
     "scaffold_type", "quantity", "unit", "purpose",
-    "requested_start", "requested_removal", "priority",
+    "date_requested", "requested_start", "requested_removal", "priority",
     "access_constraints", "notes", "work_order_ref",
 ]
 
@@ -133,6 +133,10 @@ def connect():
 def init():
     with connect() as con:
         con.executescript(SCHEMA)
+        # Lightweight migration: date the requester says the request was made
+        cols = [r["name"] for r in con.execute("PRAGMA table_info(scaffold_requests)")]
+        if "date_requested" not in cols:
+            con.execute("ALTER TABLE scaffold_requests ADD COLUMN date_requested TEXT")
 
 
 def _row(r):
@@ -212,15 +216,15 @@ def create_request(data, by):
                 sheet_code, zone_code, zone_name, loc_x, loc_y, location_note,
                 scaffold_type, quantity, unit, purpose,
                 requested_start, requested_removal, priority, access_constraints, notes, work_order_ref,
-                status, submitted_at, created_by, created_at, updated_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'submitted',?,?,?,?)""",
+                date_requested, status, submitted_at, created_by, created_at, updated_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'submitted',?,?,?,?)""",
             (data["company_name"], data["requester_name"], data.get("requester_email"),
              data.get("requester_contact"), data["sheet_code"], data["zone_code"],
              data.get("zone_name"), data.get("loc_x"), data.get("loc_y"), data.get("location_note"),
              data["scaffold_type"], float(data["quantity"]), data["unit"], data["purpose"],
              data["requested_start"], data["requested_removal"],
              data.get("priority", "Normal"), data.get("access_constraints"), data.get("notes"),
-             data.get("work_order_ref"), ts, by, ts, ts),
+             data.get("work_order_ref"), data.get("date_requested") or ts[:10], ts, by, ts, ts),
         )
         rid = cur.lastrowid
         con.execute("UPDATE scaffold_requests SET ref = ? WHERE id = ?", (f"SR-{rid:04d}", rid))

@@ -1021,8 +1021,9 @@ function getDetailsFormHTML() {
       <div class="form-group"><label>Unit</label><select id="f-unit"><option value="">—</option>${units}</select></div>
       <div class="form-group"><label>Erector Company <span class="form-required">*</span></label><select id="f-company"><option value="">— select —</option>${cos}</select></div>
       <div class="form-group"><label>Work Order / Tag #</label><input type="text" id="f-wo" value="${S.newReq.form.work_order||''}"></div>
-      <div class="form-group"><label>Requested Start Date <span class="form-required">*</span></label><input type="date" id="f-start" value="${S.newReq.form.requested_start||''}"></div>
-      <div class="form-group"><label>Requested Removal Date</label><input type="date" id="f-removal" value="${S.newReq.form.requested_removal||''}"></div>
+      <div class="form-group"><label>Date Requested <span class="form-required">*</span></label><input type="date" id="f-datereq" value="${S.newReq.form.date_requested||new Date().toLocaleDateString('en-CA')}" onclick="try{this.showPicker()}catch(e){}"></div>
+      <div class="form-group"><label>Requested Start Date <span class="form-required">*</span></label><input type="date" id="f-start" value="${S.newReq.form.requested_start||''}" onclick="try{this.showPicker()}catch(e){}"></div>
+      <div class="form-group"><label>Requested Removal Date <span class="form-required">*</span></label><input type="date" id="f-removal" value="${S.newReq.form.requested_removal||''}" onclick="try{this.showPicker()}catch(e){}"></div>
       <div class="form-group span2"><label>Scope of Work <span class="form-required">*</span></label><textarea id="f-scope" rows="3">${S.newReq.form.scope_of_work||''}</textarea></div>
       <div class="form-group span2"><label>Additional Description</label><textarea id="f-desc" rows="2">${S.newReq.form.description||''}</textarea></div>
     </div>`;
@@ -1035,6 +1036,7 @@ function collectForm() {
     unit: document.getElementById('f-unit')?.value||'',
     company_id: parseInt(document.getElementById('f-company')?.value||'0')||null,
     work_order: document.getElementById('f-wo')?.value||'',
+    date_requested: document.getElementById('f-datereq')?.value||'',
     requested_start: document.getElementById('f-start')?.value||'',
     requested_removal: document.getElementById('f-removal')?.value||'',
     scope_of_work: document.getElementById('f-scope')?.value||'',
@@ -1054,6 +1056,7 @@ function getReviewHTML() {
       <div class="field-section">Scaffold Details</div>
       ${field('Type', esc(f.scaffold_type||'—'))} ${field('Priority', prioBadge(f.priority||'Normal'))}
       ${field('Quantity', f.quantity?`${f.quantity} ${f.unit||''}`:' —')} ${field('Company', esc(co?.name||'—'))}
+      ${field('Date Requested', fmtDate(f.date_requested))}
       ${field('Requested Start', fmtDate(f.requested_start))} ${field('Requested Removal', fmtDate(f.requested_removal))}
       ${f.scope_of_work ? field('Scope of Work', `<div style="white-space:pre-wrap">${esc(f.scope_of_work)}</div>`) : ''}
     </div>`;
@@ -1067,7 +1070,12 @@ function wizardNext() {
     collectForm();
     if (!S.newReq.form.scaffold_type) { toast('Select scaffold type', 'error'); return; }
     if (!S.newReq.form.company_id) { toast('Select company', 'error'); return; }
+    if (!S.newReq.form.quantity) { toast('Enter quantity', 'error'); return; }
+    if (!S.newReq.form.unit) { toast('Select unit', 'error'); return; }
+    if (!S.newReq.form.date_requested) { toast('Select date requested', 'error'); return; }
     if (!S.newReq.form.requested_start) { toast('Enter requested start date', 'error'); return; }
+    if (!S.newReq.form.requested_removal) { toast('Enter requested removal date', 'error'); return; }
+    if (S.newReq.form.requested_removal < S.newReq.form.requested_start) { toast('Removal date must be on or after start date', 'error'); return; }
     if (!S.newReq.form.scope_of_work.trim()) { toast('Describe scope of work', 'error'); return; }
   }
   S.newReq.step = Math.min(2, S.newReq.step+1);
@@ -1075,7 +1083,19 @@ function wizardNext() {
 }
 
 async function submitRequest() {
-  const payload = { ...S.newReq.form, ...S.newReq.loc };
+  const f = S.newReq.form, loc = S.newReq.loc || {};
+  const co = S.companies.find(c => c.id == f.company_id);
+  const zone = S.areas?.sheets?.[loc.area_group]?.zones?.find(z => z.code === loc.area_code);
+  const payload = {
+    company_name: co?.name || '',
+    requester_name: S.user.name,
+    sheet_code: loc.area_group, zone_code: loc.area_code, zone_name: zone?.name || null,
+    loc_x: loc.loc_x, loc_y: loc.loc_y,
+    scaffold_type: f.scaffold_type, quantity: f.quantity, unit: f.unit,
+    purpose: f.scope_of_work, notes: f.description || null, work_order_ref: f.work_order || null,
+    priority: f.priority, date_requested: f.date_requested,
+    requested_start: f.requested_start, requested_removal: f.requested_removal,
+  };
   try {
     const r = await api('POST','/requests', payload);
     closeModal();
